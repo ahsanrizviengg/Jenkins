@@ -1,71 +1,86 @@
 pipeline{
     agent any
+
+    // Check the GitHub repository for new commits every 2 minutes and run the pipeline when one is found
+    triggers{
+        pollSCM('H/2 * * * *')
+    }
+
     environment {
-        PROJECT                = "TASK5.1P"
-        DIRECTORY_PATH         = '/jenkins_home/workspace/sit753-task5_1'
-        TESTING_ENVIRONMENT    = 'SIT753-Testing'
-        PRODUCTION_ENVIRONMENT = 'SIT753-Production'
+        PROJECT                = "SIT753-Pipeline"
+        STAGING_ENVIRONMENT    = 'AWS EC2 staging instance'
+        PRODUCTION_ENVIRONMENT = 'AWS EC2 production instance'
         NAME                   = 'AhsanRizvi'
     }
     stages{
         stage('Build'){
             steps{
                 echo "Build started!"
-                echo "Fetching the source code from the directory path specified by ${env.DIRECTORY_PATH} environment variable"
-                echo "Compile the code and generate any necessary artefacts"
+                echo "Fetching the source code from GitHub, commit ${env.GIT_COMMIT} on ${env.GIT_BRANCH}, into ${env.WORKSPACE}"
+                echo "Task: Compile the code and package it into a deployable JAR file"
+                echo "Tool: Maven"
                 echo "Build completed!"
             }
         }
-        stage('Test'){
+        stage('Unit and Integration Tests'){
             steps{
-                echo "Test started!"
-                echo "Unit tests"
-                echo "Integration tests"
+                echo "Unit and Integration Tests started!"
+                echo "Task: Run unit tests to check that each part of the code works as expected"
+                echo "Tool: JUnit"
+                echo "Task: Run integration tests to check that the components of the application work together as expected"
+                echo "Tool: Testcontainers"
             }
             post{
                 always{
                     echo "==========Always Printed Report=========="
                 }
                 success{
-                    echo "==========Test completed successfully!=========="
+                    echo "==========Tests completed successfully!=========="
                 }
                 failure{
-                    echo "==========Test failed!=========="
+                    echo "==========Tests failed!=========="
                 }
             }
         }
-        stage('Code Quality Check'){
+        stage('Code Analysis'){
             steps{
-                echo "Code Quality Check started!"
-
-                echo "Check the quality of the code"
-
-                echo "Code Quality Check completed!"
+                echo "Code Analysis started!"
+                echo "Task: Analyse the code for bugs, code smells and duplication to make sure it meets industry standards"
+                echo "Tool: SonarQube"
+                echo "Code Analysis completed!"
             }
         }
-        stage('Deploy'){
+        stage('Security Scan'){
             steps{
-                echo "Deployment started!"
-                echo "Deploy the application to a testing environment specified by the environment variable at ${env.TESTING_ENVIRONMENT}"
-                echo "Deployment completed!"
+                echo "Security Scan started!"
+                echo "Task: Scan the code and its dependencies to identify any security vulnerabilities"
+                echo "Tool: Snyk"
+                echo "Security Scan completed!"
             }
         }
-        stage('Approval'){
+        stage('Deploy to Staging'){
             steps{
-                echo "Approval started!"
-                echo "Waiting for manual approval from ${env.NAME}..."
-                sleep(time: 10, unit: 'SECONDS')
-                echo "Approval received, continuing the pipeline"
-                echo "Approval completed!"
+                echo "Deployment to Staging started!"
+                echo "Task: Deploy the application to the staging server: ${env.STAGING_ENVIRONMENT}"
+                echo "Tool: AWS CodeDeploy"
+                echo "Deployment to Staging completed!"
+            }
+        }
+        stage('Integration Tests on Staging'){
+            steps{
+                echo "Integration Tests on Staging started!"
+                echo "Task: Run integration tests on ${env.STAGING_ENVIRONMENT} to check the application works as expected in a production-like environment"
+                echo "Tool: Selenium"
+                echo "Integration Tests on Staging completed!"
             }
         }
         stage('Deploy to Production'){
             steps{
                 echo "Deployment to Production started!"
-                echo "Deploy the code to the production environment: ${env.PRODUCTION_ENVIRONMENT}"
-                echo "Deployment of ${env.PROJECT} to Production completed!"
+                echo "Task: Deploy the application to the production server: ${env.PRODUCTION_ENVIRONMENT}"
+                echo "Tool: AWS CodeDeploy"
+                echo "Deployment of ${env.PROJECT} to Production completed by ${env.NAME}!"
             }
         }
-        
     }
 }
