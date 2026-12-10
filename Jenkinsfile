@@ -15,7 +15,7 @@ pipeline{
     stages{
         stage('Build'){
             steps{
-                echo "Build started!"
+                echo "Build started!!"
                 echo "Fetching the source code from GitHub, commit ${env.GIT_COMMIT} on ${env.GIT_BRANCH}, into ${env.WORKSPACE}"
                 echo "Task: Compile the code and package it into a deployable JAR file"
                 echo "Tool: Maven"
